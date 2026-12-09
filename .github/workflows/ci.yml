@@ -1,0 +1,32 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  # Unit tests and the smoke test, with two compilers.
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and unit tests
+        run: make CC=${{ matrix.cc }} capgovd test
+      - name: Smoke test (real binary, fake sysfs, SIGTERM)
+        run: make CC=${{ matrix.cc }} smoke
+
+  # Android-x86 binary (Android on the Surface), built with the NDK that GitHub's Ubuntu runner already has.
+  android:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [x86_64-linux-android24]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: make CC="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/${{ matrix.target }}-clang" capgovd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capgovd-${{ matrix.target }}
+          path: capgovd

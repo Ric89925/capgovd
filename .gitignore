@@ -1,0 +1,4 @@
+/capgovd
+/tests/test_control
+*.exe
+*.o
