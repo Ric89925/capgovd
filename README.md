@@ -1,11 +1,11 @@
 # capgovd
 
 A small user-space thermal governor for the **Surface Pro 9** (Intel i5-1235U) under
-Linux, in C99. When the Surface's skin (chassis) sensor tz04 reaches about 50 C, the
-embedded controller pulls BD PROCHOT and the CPU drops to 400 MHz at once (four clamps
-out of four came at tz04 49.8-50.0 C). No setting in Windows or ThrottleStop switches
-it off. capgovd holds tz04 at 48-49 C by moving the CPU frequency cap
-(`scaling_max_freq`) so that the clamp never fires. Below 46 C it does nothing. The
+Linux, in C99. When the Surface's skin (chassis) sensor tz04 reaches about 50 °C, the
+embedded controller pulls BD PROCHOT and the CPU drops to 400 MHz at once (all four
+clamps I logged came at tz04 49.8-50.0 °C). No setting in Windows or ThrottleStop switches
+it off. capgovd holds tz04 at 48-49 °C by moving the CPU frequency cap
+(`scaling_max_freq`) so that the clamp never fires. Below 46 °C it does nothing. The
 clamp itself is never touched.
 
 It is a port of **chassiscap v3.6**, the PowerShell governor I wrote for the Surface Pro 9
@@ -29,7 +29,7 @@ Two loops, as in chassiscap v3.6:
   or the cap is really limiting (anti-windup).
 - **Inner loop**, every poll: package power more than 5 % over the target lowers the
   cap 100 MHz; more than 30 % over jumps to `cap x (target / power)^0.35` (power rises
-  roughly with frequency cubed). Under the target raises it 100 or 300 MHz. At the
+  roughly with frequency cubed). Below the target it raises the cap 100 or 300 MHz. At the
   emergency temperature, still rising, the cap drops to the floor.
 - **Engage** on any of five tests (at the band, predicted ahead, power well above the
   learned value, 45 s ahead, slow climb); **release** below the release temperature.
@@ -57,7 +57,7 @@ Two loops, as in chassiscap v3.6:
   battery EPP boost, the process rule, Best-performance detection, clamp logging,
   AC/DC switching and the low-battery rule. These use Windows power-plan settings in
   v3.6.
-- Fixed temperatures inside v3.6's code (for example 47.5 C for the lookahead test)
+- Temperatures hard-coded in v3.6 (for example 47.5 °C for the lookahead test)
   are written as offsets from the setpoint.
 - No single-instance lock: start it from one service only.
 
@@ -84,8 +84,8 @@ writes instead of making them. The log goes to stdout.
 
 The profile holds v3.6's values. Under Linux tz04 is `temp4_input` (label I_RTS4) of
 the `surface_thermal` hwmon device; the Surface Pro 9 has no ACPI thermal zones. The
-hwmon number can change between boots, so `temp_path` holds `hwmonN` until it is set,
-and capgovd stops at start until then.
+hwmon number can change between boots, so the profile ships with `hwmonN` in `temp_path`
+and capgovd refuses to start until you put the real number there.
 
 ## License
 
