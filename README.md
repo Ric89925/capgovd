@@ -14,6 +14,10 @@ on Windows, to Linux sysfs.
 **Status: v1.0.** Unit tests and a smoke test run in CI. It has not been run on the
 Surface yet, so no results are claimed.
 
+**Version numbers.** capgovd itself starts at v1.0. The v3.6 in this README is chassiscap's
+version, numbered across the builds I made for my own Surface before publishing it in
+[surface-pro-9-windows-tuning](https://github.com/Ric89925/surface-pro-9-windows-tuning).
+
 ## How it works
 
 Two loops, as in chassiscap v3.6:
